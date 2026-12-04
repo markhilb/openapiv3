@@ -84,13 +84,17 @@ impl Operation {
         );
     }
 
-    pub fn add_response_success_json(&mut self, schema: Option<RefOr<Schema>>) {
+    pub fn add_response_success(
+        &mut self,
+        schema: Option<RefOr<Schema>>,
+        content_type: impl Into<String>,
+    ) {
         self.responses.responses.insert(
             StatusCode::Code(200),
             RefOr::Item({
                 let mut content = indexmap::IndexMap::new();
                 content.insert(
-                    "application/json".to_string(),
+                    content_type.into(),
                     MediaType {
                         schema,
                         ..MediaType::default()
@@ -105,10 +109,18 @@ impl Operation {
         );
     }
 
-    pub fn add_request_body_json(&mut self, schema: Option<RefOr<Schema>>) {
+    pub fn add_response_success_json(&mut self, schema: Option<RefOr<Schema>>) {
+        self.add_response_success(schema, "application/json");
+    }
+
+    pub fn add_request_body(
+        &mut self,
+        schema: Option<RefOr<Schema>>,
+        content_type: impl Into<String>,
+    ) {
         let mut content = indexmap::IndexMap::new();
         content.insert(
-            "application/json".to_string(),
+            content_type.into(),
             MediaType {
                 schema,
                 ..MediaType::default()
@@ -119,6 +131,10 @@ impl Operation {
             required: true,
             ..RequestBody::default()
         }));
+    }
+
+    pub fn add_request_body_json(&mut self, schema: Option<RefOr<Schema>>) {
+        self.add_request_body(schema, "application/json");
     }
 }
 
